@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06111f">
+<title>SmartStep | Interactive Energy Harvesting Simulator</title>
+<style>
+:root{--bg:#06111f;--panel:#0d2034;--panel2:#102941;--line:#25445e;--txt:#edf7ff;--muted:#9cb4ca;--cyan:#4ce4f0;--green:#63efb0;--gold:#ffd77c;--blue:#72a8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -10%,#1b4565 0,transparent 38%),radial-gradient(ellipse at 95% 15%,#103b4c 0,transparent 28%),var(--bg);color:var(--txt);font:15px/1.45 Inter,system-ui,Segoe UI,Arial,sans-serif}
+.wrap{max-width:1440px;margin:auto;padding:22px 20px 38px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:17px}.brand{display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#5ef4e9,#628bff);color:#041322;font-size:26px;box-shadow:0 0 28px #45d8ee55}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--cyan);font-weight:900}.brand h1{font-size:clamp(23px,3.2vw,35px);margin:0;line-height:1.1}.subtitle{margin:4px 0 0;color:var(--muted);font-size:12px}.topright{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pill{border:1px solid var(--line);border-radius:999px;background:#091a2a;padding:8px 11px;font-size:10px;color:var(--muted)}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;box-shadow:0 0 10px var(--green)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.btn{border:1px solid var(--line);border-radius:10px;padding:9px 13px;background:#17324c;color:var(--txt);font-weight:750;cursor:pointer;transition:.18s;font-size:12px}.btn:hover{transform:translateY(-2px);border-color:var(--cyan);box-shadow:0 5px 18px #4ce4f022}.btn.primary{background:linear-gradient(120deg,#3bd8e5,#6d9bff);border:0;color:#061525}.btn.green{background:#123a36;border-color:#2b7163}.btn:active{transform:scale(.97)}
+.grid{display:grid;grid-template-columns:1.4fr .8fr;gap:14px}.panel{background:linear-gradient(155deg,#112b43f2,#0a1c2ef5);border:1px solid var(--line);border-radius:17px;padding:15px;box-shadow:0 14px 40px #0003;min-width:0}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:3px}.panel h2{font-size:15px;margin:0}.tag{font-size:9px;letter-spacing:1px;color:var(--cyan);border:1px solid #3a7887;border-radius:6px;padding:3px 6px}.desc{font-size:11px;color:var(--muted);margin:3px 0 11px}
+.scene{height:330px;position:relative;overflow:hidden;border:1px solid #315773;border-radius:13px;background:linear-gradient(#0e2b45 0%,#1a3e58 54%,#203448 54%,#091827 100%)}
+.stars{position:absolute;inset:0;background-image:radial-gradient(#d8f7ff9c 1px,transparent 1px),radial-gradient(#d8f7ff66 1px,transparent 1px);background-size:73px 61px,119px 97px;opacity:.42;animation:twinkle 4s ease-in-out infinite alternate}@keyframes twinkle{to{opacity:.18}}
+.city{position:absolute;bottom:46%;height:100px;left:0;right:0;opacity:.8;background:linear-gradient(90deg,#071725 0 7%,transparent 7% 10%,#0a1b2b 10% 19%,transparent 19% 23%,#091a2a 23% 32%,transparent 32% 37%,#0b2031 37% 46%,transparent 46% 51%,#091a2a 51% 61%,transparent 61% 66%,#0a1b2c 66% 78%,transparent 78% 83%,#091a2a 83% 94%,transparent 94%)}
+.city:after{content:"";position:absolute;inset:12px 0;background:repeating-linear-gradient(90deg,transparent 0 24px,#ffd77b55 25px 28px,transparent 29px 60px)}
+.road{position:absolute;bottom:0;height:45%;left:0;right:0;background:linear-gradient(180deg,#263d50,#13273a);border-top:3px solid #c7e6f02c}.road:after{content:"";position:absolute;top:57%;left:0;right:0;border-top:2px dashed #e1f2ff55}
+.lamp{position:absolute;bottom:43%;height:105px;width:4px;background:#7791a6;z-index:3;border-radius:4px;transition:filter .4s}.lamp:before{content:"";position:absolute;top:-4px;left:-13px;width:30px;height:8px;border-radius:8px;background:#8199ae}.lamp:after{content:"";position:absolute;top:0;left:-40px;width:84px;height:115px;background:radial-gradient(ellipse at top,#ffe8a9b8,transparent 70%);opacity:0;transition:opacity .5s}.lamp.on{filter:drop-shadow(0 0 9px #ffdc83)}.lamp.on:after{opacity:1}.l1{left:16%}.l2{left:49%}.l3{left:82%}
+.scene-label{position:absolute;z-index:8;top:10px;left:11px;background:#061321b8;border:1px solid #ffffff25;border-radius:6px;padding:4px 7px;font-size:9px;letter-spacing:1px;color:#d8f4ff}
+.walkway{position:absolute;bottom:13%;left:7%;right:7%;height:60px;z-index:5;display:flex;gap:5px;align-items:stretch;perspective:500px}
+.tile{position:relative;flex:1;border-radius:6px;border:1px solid #53dbea9c;background:linear-gradient(145deg,#285b78,#14364f);box-shadow:inset 0 0 16px #5aeaff20,0 7px 0 #081522;transition:transform .12s,filter .2s;overflow:visible}
+.tile:before{content:"";position:absolute;inset:4px;border:1px solid #9af7ff30;border-radius:4px}
+.tile:after{content:"";position:absolute;left:15%;right:15%;bottom:5px;height:3px;background:#4ce4f0;opacity:.15;filter:blur(3px)}
+.tile.active{transform:translateY(7px) scale(.97);filter:brightness(1.8);box-shadow:inset 0 0 25px #58f5ff88,0 1px 0 #081522}
+.tile.active:before{border-color:#b5fcff;box-shadow:0 0 12px #4ce4f0}
+.person{position:absolute;z-index:7;bottom:29%;left:8%;font-size:40px;filter:drop-shadow(0 4px 4px #0008);transition:left .45s ease;transform-origin:bottom center}.person.walk{animation:bob .38s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-8px) rotate(4deg)}}
+.path{position:absolute;z-index:6;left:10%;right:10%;bottom:33%;height:2px;background:#50e5f022}.path.run:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#65faff,transparent);animation:energyFlow .8s ease-out}@keyframes energyFlow{from{transform:scaleX(.05);transform-origin:left;opacity:1}to{transform:scaleX(1);opacity:.1}}
+.particle{position:absolute;z-index:9;width:7px;height:7px;border-radius:50%;background:#8bffff;box-shadow:0 0 12px #5cfaff;animation:particle .9s ease-in forwards;pointer-events:none}@keyframes particle{0%{transform:translate(0,0) scale(.6);opacity:0}12%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.15);opacity:0}}
+.scene-caption{position:absolute;bottom:3px;left:10px;z-index:8;color:#c7e5f7;font-size:9px;letter-spacing:.8px}
+.flow{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:11px}.node{background:#091a2a;border:1px solid #2b4c66;border-radius:8px;padding:7px 9px;font-size:10px;color:#d3e8f8}.node b{color:var(--cyan)}.chev{color:var(--cyan);font-weight:900}
+.sidegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{background:#081a2b;border:1px solid #23425c;border-radius:11px;padding:10px}.metric label{display:block;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.9px}.metric strong{font-size:22px;display:block;margin-top:2px;letter-spacing:-.5px}.metric small{font-size:10px;color:var(--muted);font-weight:500}.cyan{color:var(--cyan)}.green{color:var(--green)}.gold{color:var(--gold)}
+.barbox{margin-top:12px}.barhead{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:5px}.bar{height:9px;border-radius:20px;background:#061321;border:1px solid #2a4861;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#32bfd5,#63efad);border-radius:20px;transition:width .4s}.fill.goldfill{background:linear-gradient(90deg,#d9a13b,#ffe8a8)}
+.explain{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:11px}.stepcard{background:#091b2c;border:1px solid #23425c;border-radius:9px;padding:8px;text-align:center;position:relative}.stepcard .ico{font-size:19px}.stepcard b{display:block;font-size:9px;color:#dff7ff}.stepcard span{display:block;font-size:8px;color:var(--muted)}
+.lower{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:14px}.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.settings{display:grid;grid-template-columns:1fr 1fr;gap:10px}.setting label{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:4px}.setting output{color:var(--txt);font-weight:700}input[type=range]{width:100%;accent-color:var(--cyan)}
+.chart{width:100%;height:115px;display:block;background:#081a2b;border:1px solid #23425c;border-radius:9px}.minirow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mini{background:#081a2b;border:1px solid #23425c;border-radius:9px;padding:8px}.mini b{display:block;font-size:17px}.mini span{font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}.log{height:84px;overflow:auto;background:#071725;border:1px solid #23425c;border-radius:9px;padding:7px;font:9px/1.65 ui-monospace,monospace;color:#bdd4e8}.log p{margin:0;border-bottom:1px solid #ffffff0a}
+.note{font-size:9px;color:#89a5be;line-height:1.5;margin:9px 0 0}.foot{text-align:center;color:#6e89a4;font-size:9px;margin-top:15px}
+.presentation .wrap{max-width:1600px;padding:16px 22px 24px}.presentation .scene{height:390px}.presentation .panel{padding:18px}.presentation .metric strong{font-size:27px}.presentation .lower{grid-template-columns:1fr 1fr 1fr}.presentation .chart{height:140px}
+@media(max-width:950px){.grid{grid-template-columns:1fr}.lower{grid-template-columns:1fr 1fr}.presentation .lower{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.wrap{padding:13px 9px 25px}.top{align-items:flex-start;flex-direction:column}.topright{align-self:flex-start}.lower{grid-template-columns:1fr}.scene{height:300px}.walkway{left:4%;right:4%;gap:3px}.tile{min-width:0}.explain{grid-template-columns:repeat(2,1fr)}.settings{grid-template-columns:1fr}.presentation .scene{height:300px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><div class="logo">⚡</div><div><div class="eyebrow">ENGINEERING PROJECT · LIVE DEMONSTRATION</div><h1>SmartStep Energy Simulator</h1><p class="subtitle">Piezoelectric footstep harvesting · pedestrian analytics · adaptive street lighting</p></div></div>
+ <div class="topright"><div class="pill"><i class="dot"></i><span id="status">SYSTEM READY</span></div><button class="btn" id="presentBtn">⛶ Presentation mode</button></div>
+</header>
+<div class="toolbar">
+ <button class="btn primary" id="stepBtn">＋ Simulate a footstep</button>
+ <button class="btn green" id="autoBtn">▶ Start pedestrian flow</button>
+ <button class="btn" id="demoBtn">✦ Run guided demo</button>
+ <button class="btn" id="lightBtn">☼ Manual lights: OFF</button>
+ <button class="btn" id="resetBtn">↺ Reset simulation</button>
+</div>
+<div class="grid">
+<section class="panel">
+ <div class="panelhead"><h2>01 / Smart walkway — live visualisation</h2><span class="tag">ANIMATED MODEL</span></div>
+ <p class="desc">Watch the tile compress, electrical pulses travel through the circuit, the battery charge, and lamps illuminate.</p>
+ <div class="scene" id="scene">
+  <div class="stars"></div><div class="city"></div>
+  <div class="lamp l1" id="lamp1"></div><div class="lamp l2" id="lamp2"></div><div class="lamp l3" id="lamp3"></div>
+  <div class="road"></div><div class="scene-label">SMART PEDESTRIAN WALKWAY · NIGHT MODE</div>
+  <div class="path" id="path"></div>
+  <div class="walkway" id="tiles"><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div></div>
+  <div class="person" id="person">🚶</div>
+  <div class="scene-caption">PIEZOELECTRIC FLOOR TILES · ENERGY HARVESTING ZONE</div>
+ </div>
+ <div class="flow"><div class="node">👟 <b>Foot pressure</b></div><span class="chev">→</span><div class="node">⚡ <b>Piezoelectric effect</b></div><span class="chev">→</span><div class="node">🔌 <b>Power conditioning</b></div><span class="chev">→</span><div class="node">🔋 <b>Battery</b></div><span class="chev">→</span><div class="node">💡 <b>LED lamps</b></div></div>
+ <div class="explain">
+  <div class="stepcard"><div class="ico">👣</div><b>1. PRESSURE</b><span>Footstep applies force</span></div>
+  <div class="stepcard"><div class="ico">〰️</div><b>2. VOLTAGE</b><span>Piezo material deforms</span></div>
+  <div class="stepcard"><div class="ico">🔋</div><b>3. STORAGE</b><span>Conditioned energy stored</span></div>
+  <div class="stepcard"><div class="ico">💡</div><b>4. UTILISATION</b><span>Lights use stored energy</span></div>
+ </div>
+</section>
+<section class="panel">
+ <div class="panelhead"><h2>02 / Live system dashboard</h2><span class="tag">REAL-TIME</span></div><p class="desc">Key performance indicators for the current simulation.</p>
+ <div class="sidegrid">
+  <div class="metric"><label>Total footsteps</label><strong class="cyan" id="steps">0</strong></div>
+  <div class="metric"><label>Harvested energy</label><strong class="green" id="energy">0.0000 <small>Wh</small></strong></div>
+  <div class="metric"><label>Battery charge</label><strong class="gold" id="battery">0.0 <small>%</small></strong></div>
+  <div class="metric"><label>Pedestrians detected</label><strong id="people">0</strong></div>
+  <div class="metric"><label>Power pulse</label><strong class="cyan" id="power">0.00 <small>W</small></strong></div>
+  <div class="metric"><label>CO₂ estimate avoided</label><strong class="green" id="co2">0.00 <small>g</small></strong></div>
+ </div>
+ <div class="barbox"><div class="barhead"><span>Battery state of charge</span><b id="batteryLabel">0%</b></div><div class="bar"><div class="fill" id="batteryFill"></div></div></div>
+ <div class="barbox"><div class="barhead"><span>Streetlight output</span><b id="lightLabel">OFF · 0%</b></div><div class="bar"><div class="fill goldfill" id="lightFill"></div></div></div>
+ <div class="barbox"><div class="barhead"><span>Pedestrian traffic intensity</span><b id="trafficLabel">LOW</b></div><div class="bar"><div class="fill" id="trafficFill" style="background:linear-gradient(90deg,#4b9fff,#63efb0)"></div></div></div>
+ <p class="note">Automatic lighting activates when ambient light is low and the battery has stored energy. The lamp load drains the battery over time.</p>
+</section>
+</div>
+<div class="lower">
+<section class="panel">
+ <div class="panelhead"><h2>03 / Simulation controls</h2><span class="tag">ADJUSTABLE</span></div><p class="desc">Change the engineering assumptions to explore system behaviour.</p>
+ <div class="settings">
+  <div class="setting"><label for="joules">Mechanical energy / step <output id="joulesOut">5 J</output></label><input id="joules" type="range" min="1" max="20" value="5"></div>
+  <div class="setting"><label for="eff">Conversion efficiency <output id="effOut">35%</output></label><input id="eff" type="range" min="5" max="80" value="35"></div>
+  <div class="setting"><label for="capacity">Battery capacity <output id="capacityOut">20 Wh</output></label><input id="capacity" type="range" min="5" max="100" step="5" value="20"></div>
+  <div class="setting"><label for="watt">LED lamp power <output id="wattOut">3 W</output></label><input id="watt" type="range" min="1" max="15" value="3"></div>
+  <div class="setting" style="grid-column:1/-1"><label for="ambient">Ambient light level <output id="ambientOut">30% · Night</output></label><input id="ambient" type="range" min="0" max="100" value="30"></div>
+ </div><p class="note">Energy per step × conversion efficiency = useful electrical energy. Battery capacity and LED load affect lighting duration.</p>
+</section>
+<section class="panel">
+ <div class="panelhead"><h2>04 / Pedestrian analytics</h2><span class="tag">LIVE DATA</span></div><p class="desc">Activity estimate from simulated footstep events.</p>
+ <div class="minirow"><div class="mini"><b id="perMin">0</b><span>Steps / min</span></div><div class="mini"><b id="avgJ">0.00</b><span>Useful J / step</span></div><div class="mini"><b id="traffic">Low</b><span>Traffic level</span></div></div>
+ <div style="font-size:10px;margin:12px 0 5px;color:var(--muted)">Recent system events</div><div class="log" id="log"><p>[READY] Simulator initialised. Waiting for footstep input…</p></div>
+</section>
+<section class="panel">
+ <div class="panelhead"><h2>05 / Energy generation</h2><span class="tag">LIVE GRAPH</span></div><p class="desc">Cumulative electrical energy harvested.</p><canvas id="energyChart" class="chart" width="600" height="150"></canvas>
+ <div class="note">The curve rises with each footstep. Values are illustrative model outputs.</div>
+</section>
+</div>
+<div class="foot">SMARTSTEP · INTERACTIVE PROJECT SIMULATOR · Educational model; values are simulated, not measured hardware data.</div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const S={steps:0,energy:0,battery:0,people:0,auto:false,manual:false,manualLight:false,lighting:false,power:0,recent:[],history:[0],bucket:0,autoTimer:null,demoTimer:null};
+const P=()=>({j:+$('joules').value,eff:+$('eff').value/100,cap:+$('capacity').value,w:+$('watt').value,ambient:+$('ambient').value});
+function log(msg){let p=document.createElement('p');p.textContent='['+new Date().toLocaleTimeString()+'] '+msg;$('log').prepend(p);while($('log').children.length>24)$('log').lastChild.remove()}
+function particles(tileIndex){let stage=$('scene'),r=stage.getBoundingClientRect(),x=r.width*(.11+tileIndex*.145),y=r.height*.72;for(let i=0;i<10;i++){let d=document.createElement('i');d.className='particle';d.style.left=x+'px';d.style.top=y+'px';d.style.setProperty('--dx',(r.width*(.5+Math.random()*.18))+'px');d.style.setProperty('--dy',(-r.height*(.45+Math.random()*.12))+'px');d.style.animationDelay=(i*.045)+'s';stage.appendChild(d);setTimeout(()=>d.remove(),1250)}}
+function animateStep(){let idx=(S.steps-1)%6,tiles=[...$('tiles').children],tile=tiles[idx];tile.classList.remove('active');void tile.offsetWidth;tile.classList.add('active');setTimeout(()=>tile.classList.remove('active'),430);let person=$('person');person.classList.add('walk');person.style.left=(7+idx*14)+'%';setTimeout(()=>person.classList.remove('walk'),480);let path=$('path');path.classList.remove('run');void path.offsetWidth;path.classList.add('run');particles(idx)}
+function step(){let p=P(),useful=p.j*p.eff,wh=useful/3600;S.steps++;S.people=Math.min(50,S.people+1);S.energy+=wh;S.battery=Math.min(p.cap,S.battery+wh);S.power=useful*2.5;S.bucket++;S.recent.push(Date.now());animateStep();log('Step '+S.steps+': tile deformation → '+useful.toFixed(2)+' J electrical energy → battery.');update()}
+function update(){let p=P(),pct=Math.max(0,Math.min(100,S.battery/p.cap*100));S.lighting=S.manual?S.manualLight:(p.ambient<45&&S.battery>0.00001);let bright=S.lighting?Math.min(100,25+pct*.75):0;['lamp1','lamp2','lamp3'].forEach(id=>$(id).classList.toggle('on',S.lighting));$('steps').textContent=S.steps.toLocaleString();$('energy').innerHTML=S.energy.toFixed(4)+' <small>Wh</small>';$('battery').innerHTML=pct.toFixed(1)+' <small>%</small>';$('people').textContent=S.people;$('power').innerHTML=S.power.toFixed(2)+' <small>W</small>';$('co2').innerHTML=(S.energy*.7*1000).toFixed(2)+' <small>g</small>';$('batteryLabel').textContent=pct.toFixed(1)+'%';$('batteryFill').style.width=pct+'%';$('lightLabel').textContent=(S.lighting?'ON':'OFF')+' · '+Math.round(bright)+'%';$('lightFill').style.width=bright+'%';$('trafficLabel').textContent=S.recent.filter(t=>Date.now()-t<60000).length>=20?'HIGH':S.recent.filter(t=>Date.now()-t<60000).length>=8?'MEDIUM':'LOW';$('trafficFill').style.width=Math.min(100,S.recent.filter(t=>Date.now()-t<60000).length/30*100)+'%';$('status').textContent=S.auto?'PEDESTRIAN FLOW ACTIVE':S.lighting?'SMART LIGHTS ON':'SYSTEM READY';$('perMin').textContent=S.recent.filter(t=>Date.now()-t<60000).length;$('avgJ').textContent=(p.j*p.eff).toFixed(2);$('traffic').textContent=$('trafficLabel').textContent.toLowerCase().replace(/^./,c=>c.toUpperCase());$('lightBtn').textContent='☼ Manual lights: '+(S.manual&&S.manualLight?'ON':'OFF');$('autoBtn').textContent=S.auto?'Ⅱ Stop pedestrian flow':'▶ Start pedestrian flow';draw()}
+function draw(){let c=$('energyChart').getContext('2d'),w=c.canvas.width,h=c.canvas.height,d=S.history;c.clearRect(0,0,w,h);c.strokeStyle='#24415a';for(let i=1;i<5;i++){c.beginPath();c.moveTo(28,i*h/5);c.lineTo(w-8,i*h/5);c.stroke()}let max=Math.max(...d,.0001)*1.18,pts=d.map((v,i)=>({x:28+i*(w-38)/Math.max(1,d.length-1),y:h-15-v/max*(h-32)}));c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.strokeStyle='#4ce4f0';c.lineWidth=3;c.stroke();if(pts.length){c.lineTo(pts.at(-1).x,h-15);c.lineTo(pts[0].x,h-15);c.closePath();c.globalAlpha=.14;c.fillStyle='#4ce4f0';c.fill();c.globalAlpha=1}}
+$('stepBtn').onclick=step;
+$('autoBtn').onclick=()=>{S.auto=!S.auto;if(S.auto){S.autoTimer=setInterval(()=>{if(Math.random()<.9)step()},720);log('Pedestrian flow simulation started.')}else{clearInterval(S.autoTimer);log('Pedestrian flow stopped.')}update()};
+$('demoBtn').onclick=()=>{clearInterval(S.demoTimer);S.auto=false;clearInterval(S.autoTimer);log('Guided demonstration started: watch the full energy pathway.');let count=0;S.demoTimer=setInterval(()=>{step();count++;if(count>=12){clearInterval(S.demoTimer);log('Guided demo complete. 12 simulated steps generated energy.')}} ,620);update()};
+$('lightBtn').onclick=()=>{S.manual=true;S.manualLight=!S.manualLight;log('Manual streetlights '+(S.manualLight?'turned ON':'turned OFF')+'.');update()};
+$('resetBtn').onclick=()=>{clearInterval(S.autoTimer);clearInterval(S.demoTimer);Object.assign(S,{steps:0,energy:0,battery:0,people:0,auto:false,manual:false,manualLight:false,lighting:false,power:0,recent:[],history:[0],bucket:0});$('log').innerHTML='<p>[RESET] Simulation cleared. Ready for demonstration.</p>';[...$('tiles').children].forEach(t=>t.classList.remove('active'));$('person').style.left='8%';update()};
+$('presentBtn').onclick=()=>{document.body.classList.toggle('presentation');$('presentBtn').textContent=document.body.classList.contains('presentation')?'⛶ Exit presentation mode':'⛶ Presentation mode'};
+['joules','eff','capacity','watt','ambient'].forEach(id=>$(id).oninput=()=>{let p=P();$('joulesOut').textContent=p.j+' J';$('effOut').textContent=Math.round(p.eff*100)+'%';$('capacityOut').textContent=p.cap+' Wh';$('wattOut').textContent=p.w+' W';$('ambientOut').textContent=p.ambient+'% · '+(p.ambient<45?'Night':'Day');update()});
+setInterval(()=>{S.people=Math.max(0,S.people-1);S.recent=S.recent.filter(t=>Date.now()-t<60000);if(S.lighting){let p=P();S.battery=Math.max(0,S.battery-p.w*2/3600);S.power=p.w*2}else S.power*=.45;S.history.push(S.energy);if(S.history.length>60)S.history.shift();update()},2500);
+update();
+})();
+</script>
+</body></html>
